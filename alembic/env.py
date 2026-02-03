@@ -2,16 +2,29 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-from app.models import *
 from alembic import context
-from app.database import Base, DB_URL
+from app.database import DB_URL, Base
+
+# Import all models so Alembic can detect them
+from app.models import (
+    User,
+    Post,
+    Comment,
+    Profession,
+    PostTag,
+    Tag,
+    Media,
+    PostMedia,
+    Category,
+    User_Search,
+    Device,
+    Like,
+)
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
-config.set_main_option(
-    "sqlalchemy.url",
-    DB_URL
-)
+config.set_main_option("sqlalchemy.url", DB_URL)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -68,9 +81,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()
