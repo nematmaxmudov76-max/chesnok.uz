@@ -11,16 +11,20 @@ print("Creating test app...")
 app = FastAPI()
 Base = declarative_base()
 
+
 class TestModel(Base):
     __tablename__ = "test"
     id = Column(Integer, primary_key=True)
     name = Column(String)
 
+
 class TestSchema(BaseModel):
     name: str
+
 
 @app.get("/")
 def read_root():
     return {"message": "All packages working!"}
+
 
 print("✓ All packages imported successfully!")

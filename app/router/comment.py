@@ -4,39 +4,42 @@ from sqlalchemy import select
 from app.models import Comment
 from app.database import db_dep
 from app.utils import generate_slug
-from app.schemas.comment import CommentCreateRequest, CommentListResponse, CommentUpdateRequest
-
-
-router = APIRouter(
-    prefix="/comment",
-    tags=["Comments"]
-
+from app.schemas.comment import (
+    CommentCreateRequest,
+    CommentListResponse,
+    CommentUpdateRequest,
 )
 
+
+router = APIRouter(prefix="/comment", tags=["Comments"])
+
+
 @router.get("/", response_model=list[CommentListResponse])
-async def get_comment(session:db_dep, user_id:int | None = None):
+async def get_comment(session: db_dep, user_id: int | None = None):
     stmt = select(Comment)
 
     if user_id is not None:
         stmt = stmt.where(Comment.user_id == user_id)
 
-    stmt = stmt.order_by(Comment.create_at.desc())
+    stmt = stmt.order_by(Comment.created_at.desc())
     res = session.execute(stmt)
     return res.scalars().all()
 
+
 @router.get("/{is_active}/", response_model=CommentListResponse)
-async def get_active(session:db_dep, is_active:bool | None = None):
+async def get_active(session: db_dep, is_active: bool | None = None):
     stmt = select(Comment).where(Comment.is_active == is_active)
     res = session.execute(stmt)
     hold = res.scalars().first()
-    
+
     return hold
 
+
 @router.post("/create/")
-async def create_comment(session:db_dep, create_data:CommentCreateRequest):
+async def create_comment(session: db_dep, create_data: CommentCreateRequest):
     comment = Comment(
-        user_id = create_data.user_id,
-        text = create_data.text,
+        user_id=create_data.user_id,
+        text=create_data.text,
     )
 
     session.add(comment)
@@ -44,8 +47,11 @@ async def create_comment(session:db_dep, create_data:CommentCreateRequest):
     session.refresh(comment)
     return comment
 
+
 @router.put("/")
-async def comment_update(session:db_dep, coomment_id:int, update_data:CommentUpdateRequest):
+async def comment_update(
+    session: db_dep, coomment_id: int, update_data: CommentUpdateRequest
+):
     stmt = select(Comment).where(Comment.id == coomment_id)
     res = session.execute(stmt)
     hold = res.scalars().first()
@@ -61,8 +67,11 @@ async def comment_update(session:db_dep, coomment_id:int, update_data:CommentUpd
 
     return hold
 
+
 @router.patch("/")
-async def comment_update(session:db_dep, coomment_id:int, update_data:CommentUpdateRequest):
+async def comment_update(
+    session: db_dep, coomment_id: int, update_data: CommentUpdateRequest
+):
     stmt = select(Comment).where(Comment.id == coomment_id)
     res = session.execute(stmt)
     hold = res.scalars().first()
@@ -75,8 +84,9 @@ async def comment_update(session:db_dep, coomment_id:int, update_data:CommentUpd
 
     return hold
 
+
 @router.delete("/", status_code=204)
-async def delete_comment(session:db_dep, comment_id:int):
+async def delete_comment(session: db_dep, comment_id: int):
     stmt = select(Comment).where(Comment.id == comment_id)
     res = session.execute(stmt)
     hold = res.scalars().first()
@@ -86,4 +96,3 @@ async def delete_comment(session:db_dep, comment_id:int):
 
     session.delete(hold)
     session.commit()
-    

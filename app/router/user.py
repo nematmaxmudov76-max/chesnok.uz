@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException, Annotated, Header, Query, Path
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 from enum import Enum
-
+from typing import Annotated
 from app.models import User
 from app.database import db_dep
 from app.schemas.user import UserCreateRequest, UserListResponse, UserUpdateRequest
@@ -29,15 +29,15 @@ async def get_users(session: db_dep, is_active: bool | None = None):
     if is_active is not None:
         stmt = stmt.where(User.is_active == is_active)
 
-    stmt = stmt.order_by(User.create_at.desc())
+    stmt = stmt.order_by(User.created_at.desc())
     res = session.execute(stmt)
     return res.scalars().all()
 
 
 # path param
-@router.get("/{email}/", response_model=UserListResponse)
+@router.get("/{email}/", response_model=list[UserListResponse])
 async def get_user(session: db_dep, email: str):
-    stmt = select(User).where(User.emil.ilike(f"%{email}%"))
+    stmt = select(User).where(User.email.ilike(f"%{email}%"))
     res = session.execute(stmt)
     user = res.scalars().first()
 
@@ -50,7 +50,7 @@ async def get_user(session: db_dep, email: str):
 @router.post("/create/")
 async def user_create(session: db_dep, create_data: UserCreateRequest):
     user = User(
-        emil=create_data.email,
+        email=create_data.email,
         password_hash=create_data.password_hash,
         first_name=create_data.first_name,
         last_name=create_data.last_name,
@@ -62,10 +62,11 @@ async def user_create(session: db_dep, create_data: UserCreateRequest):
 
     return user
 
-@router.post("/create/")
+
+@router.post("/create_hash/")
 async def user_create_hash(session: db_dep, create_data: UserCreateRequest):
     user = User(
-        emil=create_data.email,
+        email=create_data.email,
         password_hash=create_data.password_hash,
         first_name=create_data.first_name,
         last_name=create_data.last_name,
@@ -76,6 +77,7 @@ async def user_create_hash(session: db_dep, create_data: UserCreateRequest):
     session.refresh(user)
 
     return user
+
 
 @router.put("/")
 async def user_put(session: db_dep, user_id: int, update_data: UserUpdateRequest):
@@ -87,7 +89,7 @@ async def user_put(session: db_dep, user_id: int, update_data: UserUpdateRequest
         raise HTTPException(status_code=404, detail="User not found")
 
     if update_data.email is not None:
-        user.emil = update_data.email
+        user.email = update_data.email
     if update_data.password_hash is not None:
         user.password_hash = update_data.password_hash
     if update_data.first_name is not None:
@@ -117,7 +119,7 @@ async def user_patch(session: db_dep, user_id: int, update_data: UserUpdateReque
         raise HTTPException(status_code=404, detail="User not found")
 
     if update_data.email is not None:
-        user.emil = update_data.email
+        user.email = update_data.email
     if update_data.password_hash is not None:
         user.password_hash = update_data.password_hash
     if update_data.first_name is not None:
@@ -148,4 +150,3 @@ async def user_delete(session: db_dep, user_id: int):
 
     session.delete(user)
     session.commit()
-

@@ -15,7 +15,7 @@ class PostListResponse(BaseModel):
     slug: str
     body: str
     is_active: bool
-    create_at: datetime
+    created_at: datetime
 
     model_config = {
         "json_schema_extra": {

@@ -6,10 +6,13 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.1",
+    "argon2-cffi>=25.1.0",
     "fastapi[standard]>=0.128.0",
     "httpx>=0.28.1",
+    "passlib>=1.7.4",
     "psycopg2-binary>=2.9.11",
     "python-dotenv>=1.2.1",
     "sqlalchemy>=2.0.45",
     "uvicorn>=0.40.0",
+    "zxcvbn>=4.5.0",
 ]

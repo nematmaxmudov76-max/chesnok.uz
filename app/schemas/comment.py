@@ -3,21 +3,21 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+
 class CommentCreateRequest(BaseModel):
-    user_id:int
-    text:str
+    user_id: int
+    text: str
+
 
 class CommentListResponse(BaseModel):
-    id:int
-    user_id:int
-    text:str
-    is_active:bool 
-    create_at:datetime
+    id: int
+    user_id: int
+    text: str
+    is_active: bool
+    created_at: datetime
+
 
 class CommentUpdateRequest(BaseModel):
-    id:int
-    text:str | None = None
-    is_active:bool | None = None
-
-
-
+    id: int
+    text: str | None = None
+    is_active: bool | None = None
