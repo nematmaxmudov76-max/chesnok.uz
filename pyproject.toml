@@ -12,7 +12,11 @@ dependencies = [
     "passlib>=1.7.4",
     "psycopg2-binary>=2.9.11",
     "python-dotenv>=1.2.1",
+    "python-jose>=3.5.0",
+    "redis>=7.2.0",
     "sqlalchemy>=2.0.45",
+    "starlette>=0.50.0",
+    "starlette-admin>=0.16.0",
     "uvicorn>=0.40.0",
     "zxcvbn>=4.5.0",
 ]

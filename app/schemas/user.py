@@ -77,9 +77,9 @@ class UserProfileUpdateRequest(BaseModel):
     bio: str | None = None
     profession_id: int | None = None
 
+
 class UserLoginRequest(BaseModel):
-    email:EmailStr
-    password_hash:str
-    first_name:str
-    last_name:str
-    
+    email: EmailStr
+    password_hash: str
+    first_name: str
+    last_name: str

@@ -55,24 +55,31 @@ class User(BaseModel):
     user_session_tokens: Mapped[list["UserSessionToken"]] = relationship(
         "UserSessionToken", back_populates="user", lazy="raise_on_sql"
     )
+    like: Mapped[list["Like"]] = relationship("Like", back_populates="user")
+
+
 class UserSessionToken(BaseModel):
     __tablename__ = "user_session_token"
 
-    id:Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     user_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("user.id"), nullable=False
+        BigInteger,
+        ForeignKey("user.id"),
+        nullable=False,  # Token qaysi foydalanuvchiga tegishli ekanligini belgilash
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=func.now(), nullable=False
+        DateTime(timezone=True),
+        default=func.now(),
+        nullable=False,  # Token yaratish vaqti
     )
     expires_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False
+        DateTime(timezone=True),
+        nullable=False,  # Tokenning amal qilish muddati
     )
     token: Mapped[str] = mapped_column(String(255), nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
+    user: Mapped["User"] = relationship(back_populates="user_session_tokens")
 
-    user: Mapped["User"] = relationship( back_populates="user_session_tokens")
     def __str__(self):
         return f"UserSessionToken(user_id={self.user_id}, token={self.token})"
 
@@ -93,18 +100,20 @@ class Post(BaseModel):
     likes_count: Mapped[int] = mapped_column(Integer, default=0, nullable=True)
     comment_count: Mapped[int] = mapped_column(Integer, default=0, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     def __repr__(self):
-        return {self.title}
+        return f"Post title: {self.title}"
 
     user: Mapped["User"] = relationship("User", back_populates="posts")
     category: Mapped["Category"] = relationship("Category", back_populates="post")
-    tag: Mapped[list["PostTag"]] = relationship(
-         back_populates="post", lazy="raise_on_sql"
+    post_tag: Mapped[list["PostTag"]] = relationship(
+        back_populates="post", lazy="raise_on_sql"
     )
     post_media: Mapped[list["PostMedia"]] = relationship(
         "PostMedia", back_populates="post"
     )
+    like: Mapped[list["Like"]] = relationship("Like", back_populates="post")
 
 
 class Comment(BaseModel):
@@ -115,6 +124,7 @@ class Comment(BaseModel):
     )
     text: Mapped[str] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     def __repr__(self):
         return f"Comment id:{self.id}"
@@ -162,7 +172,7 @@ class Tag(Base):
         return f"Tag name:{self.name}"
 
     post_tag: Mapped[list["PostTag"]] = relationship(
-         back_populates="tag", lazy="raise_on_sql"
+        back_populates="tag", lazy="raise_on_sql"
     )
 
 
@@ -239,11 +249,14 @@ class Device(BaseModel):
     def __repr__(self) -> str:
         return f"Device:{self.user_agent}"
 
+    like: Mapped[list["Like"]] = relationship("Like", back_populates="device")
+
 
 class Like(Base):
     __tablename__ = "like"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"))
     post_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("post.id"))
     device_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("device.id"))
     created_at: Mapped[datetime] = mapped_column(
@@ -252,3 +265,7 @@ class Like(Base):
 
     def __repr__(self) -> str:
         return f"Likes;{self.id}"
+
+    user: Mapped["User"] = relationship("User", back_populates="like")
+    post: Mapped["Post"] = relationship("Post", back_populates="like")
+    device: Mapped["Device"] = relationship("Device", back_populates="like")

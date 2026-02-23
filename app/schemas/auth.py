@@ -33,9 +33,13 @@ class UserLoginRequest(BaseModel):
     password: str
 
 
-
 ## SESSION TOKEN SCHEMAS
+
 
 class SessionTokenResponse(BaseModel):
     token: str
     expires_at: datetime
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str

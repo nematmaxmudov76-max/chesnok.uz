@@ -7,7 +7,9 @@ from app.router import (
     weather_router,
     auth_router,
     tag_router,
+    file_form_router,
 )
+from app.admin.setting import admin
 
 
 app = FastAPI(
@@ -22,3 +24,6 @@ app.include_router(user_router)
 app.include_router(comment_router)
 app.include_router(weather_router)
 app.include_router(tag_router)
+app.include_router(file_form_router)
+
+admin.mount_to(app=app)

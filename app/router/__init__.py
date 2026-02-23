@@ -5,6 +5,7 @@ from .comment import router as comment_router
 from .weather import router as weather_router
 from .auth import auth_router
 from .tag import router as tag_router
+from .file_form import router as file_form_router
 # from .authentication import router as auth_router
 
 
@@ -16,4 +17,5 @@ __all__ = [
     "weather_router",
     "auth_router",
     "tag_router",
+    "file_form_router",
 ]

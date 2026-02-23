@@ -32,7 +32,7 @@ async def user_profile(db: db_dep, current_user: current_user_basic_dep):
     return current_user
 
 
-@router.put("profile/", response_model=UserProfileResponse)
+@router.put("/profile/update/", response_model=UserProfileResponse)
 async def user_profile_update(
     db: db_dep,
     current_user: current_user_basic_dep,
@@ -47,7 +47,7 @@ async def user_profile_update(
     return current_user
 
 
-@router.delete("/profile/", status_code=204)
+@router.delete("/profile/delete/ ", status_code=204)
 async def profile_delete(db: db_dep, current_user: current_user_basic_dep):
     current_user.is_active = False
     current_user.is_deleted = True
