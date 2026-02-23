@@ -132,14 +132,13 @@ class Comment(BaseModel):
     user: Mapped["User"] = relationship("User", back_populates="comment")
 
 
-class Profession(Base):
+class Profession(BaseModel):
     __tablename__ = "profession"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     name: Mapped[str] = mapped_column(String(30), nullable=False)
 
     def __repr__(self):
-        return {self.name}
+        return f"Profession name: {self.name}"
 
     user: Mapped[list["User"]] = relationship("User", back_populates="profession")
 
@@ -161,10 +160,9 @@ class PostTag(Base):
     tag: Mapped["Tag"] = relationship("Tag", back_populates="post_tag")
 
 
-class Tag(Base):
+class Tag(BaseModel):
     __tablename__ = "tag"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     name: Mapped[str] = mapped_column(String(30), nullable=False)
     slug: Mapped[str] = mapped_column(String(200), nullable=False)
 
@@ -176,10 +174,9 @@ class Tag(Base):
     )
 
 
-class Media(Base):
+class Media(BaseModel):
     __tablename__ = "media"
 
-    id: Mapped[str] = mapped_column(BigInteger, primary_key=True)
     url: Mapped[str] = mapped_column(String(100), nullable=False)
 
     def __repr__(self):
@@ -208,16 +205,13 @@ class PostMedia(Base):
     media: Mapped["Media"] = relationship("Media", back_populates="post_media")
 
 
-class Category(Base):
+class Category(BaseModel):
     __tablename__ = "category"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     name: Mapped[str] = mapped_column(String(30))
     slug: Mapped[str] = mapped_column(String(200), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=func.now()
-    )
+    
 
     def __repr__(self):
         return f"Category;{self.name}"

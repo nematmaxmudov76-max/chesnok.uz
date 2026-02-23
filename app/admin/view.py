@@ -75,17 +75,16 @@ class PostAdminView(ModelView):
         "comment_count",
     ]
 
-
 class CategoryAdminView(ModelView):
     fields = [
         "id",
         "name",
         "slug",
+        "is_active",
         "created_at",
         "update_at",
     ]
     exclude_fields_from_create = ["id", "created_at", "updated_at"]
-
 
 class ProfessionAdminView(ModelView):
     fields = [
@@ -95,7 +94,6 @@ class ProfessionAdminView(ModelView):
         "update_at",
     ]
     exclude_fields_from_create = ["id", "created_at", "updated_at"]
-
 
 class TagAdminView(ModelView):
     fields = [
@@ -107,7 +105,6 @@ class TagAdminView(ModelView):
     ]
     exclude_fields_from_create = ["id", "created_at", "updated_at"]
 
-
 class MediaAdminView(ModelView):
     fields = [
         "id",
@@ -117,16 +114,15 @@ class MediaAdminView(ModelView):
     ]
     exclude_fields_from_create = ["id", "created_at", "updated_at"]
 
-
 class DeviceadminView(ModelView):
     fields = [
         "id",
-        "user_id",
+        "user_agent",
+        "last_active",
         "created_at",
         "update_at",
     ]
     exclude_fields_from_create = ["id", "created_at", "updated_at"]
-
 
 class LikeAdminView(ModelView):
     fields = [
