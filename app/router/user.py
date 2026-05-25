@@ -80,8 +80,8 @@ async def user_create_hash(session: db_dep, create_data: UserCreateRequest):
 
 
 @router.put("/")
-async def user_put(session: db_dep, user_id: int, update_data: UserUpdateRequest):
-    stmt = select(User).where(User.id == user_id)
+async def user_put(session: db_dep, users_id: int, update_data: UserUpdateRequest):
+    stmt = select(User).where(User.id == users_id)
     res = session.execute(stmt)
     user = res.scalars().first()
 
@@ -110,8 +110,8 @@ async def user_put(session: db_dep, user_id: int, update_data: UserUpdateRequest
 
 
 @router.patch("/")
-async def user_patch(session: db_dep, user_id: int, update_data: UserUpdateRequest):
-    stmt = select(User).where(User.id == user_id)
+async def user_patch(session: db_dep, users_id: int, update_data: UserUpdateRequest):
+    stmt = select(User).where(User.id == users_id)
     res = session.execute(stmt)
     user = res.scalars().first()
 
@@ -140,8 +140,8 @@ async def user_patch(session: db_dep, user_id: int, update_data: UserUpdateReque
 
 
 @router.delete("/", status_code=204)
-async def user_delete(session: db_dep, user_id: int):
-    stmt = select(User).where(User.id == user_id)
+async def user_delete(session: db_dep, users_id: int):
+    stmt = select(User).where(User.id == users_id)
     res = session.execute(stmt)
     user = res.scalars().first()
 

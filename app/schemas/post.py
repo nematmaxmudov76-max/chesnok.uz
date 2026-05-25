@@ -6,7 +6,7 @@ from pydantic import BaseModel
 class PostCreateRequest(BaseModel):
     title: str
     body: str
-    user_id: int
+    users_id: int
 
 
 class PostListResponse(BaseModel):

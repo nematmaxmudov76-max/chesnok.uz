@@ -28,17 +28,17 @@ def get_current_user(session: db_dep, credential: basic_auth_dep):
         .options(joinedload(User.profession))
     )
 
-    user = session.execute(stmt).scalars().first()
+    users = session.execute(stmt).scalars().first()
 
-    if not user:
+    if not users:
         raise HTTPException(status_code=404, detail="User not found")
 
-    if not verify_password(credential.password, user.password_hash):
+    if not verify_password(credential.password, users.password_hash):
         raise HTTPException(
             status_code=401, detail="Qayta tasdiqlanuvchi parol to'g'ri kelmadi!!"
         )
 
-    return user
+    return users
 
 
 current_user_basic_dep = Annotated[User, Depends(get_current_user)]
@@ -74,15 +74,15 @@ def get_current_user_session(session: db_dep, request: Request):
 
     stmt = (
         select(User)
-        .where(User.id == sessionOBJ.user_id)
+        .where(User.id == sessionOBJ.users_id)
         .options(joinedload(User.profession))
     )
-    user = session.execute(stmt).scalars().first()
+    users = session.execute(stmt).scalars().first()
 
-    if not user or user.is_deleted:
+    if not users or users.is_deleted:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return user
+    return users
 
 
 session_auth_dep = Annotated[User, Depends(get_current_user_session)]
@@ -97,19 +97,19 @@ def get_current_user_jwt(
     print(credentials.credentials)
 
     decoded = decode_jwt_token(credentials.credentials)
-    user_id = decoded["sub"]
+    users_id = decoded["sub"]
     exp = datetime.fromtimestamp(decoded["exp"], tz=timezone.utc)
 
     if exp < datetime.now(timezone.utc):
         raise HTTPException(status_code=401, detail="Token expired.")
 
-    stmt = select(User).where(User.id == user_id).options(joinedload(User.profession))
-    user = session.execute(stmt).scalars().first()
+    stmt = select(User).where(User.id == users_id).options(joinedload(User.profession))
+    users = session.execute(stmt).scalars().first()
 
-    if not user or user.is_deleted:
+    if not users or users.is_deleted:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return user
+    return users
 
 
 current_user_jwt_dep = Annotated[User, Depends(get_current_user_jwt)]

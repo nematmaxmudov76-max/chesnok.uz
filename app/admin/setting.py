@@ -4,10 +4,24 @@ from starlette_admin.contrib.sqla import Admin
 
 from app.database import engine
 from app.models import User
-from app.admin.view import UserAdminView, CommentAdminView, PostAdminView, CategoryAdminView, TagAdminView, ProfessionAdminView, MediaAdminView
+from app.admin.auth import JSONAuthProvider
+from app.admin.view import (
+    UserAdminView,
+    CommentAdminView,
+    PostAdminView,
+    CategoryAdminView,
+    TagAdminView,
+    ProfessionAdminView,
+    MediaAdminView,
+)
 from app.models import Comment, Post, Category, Tag, Profession, Media
 
-admin = Admin(engine=engine, title="Chesnokdek admin", base_url="/admin")
+admin = Admin(
+    engine=engine,
+    title="Chesnokdek admin",
+    base_url="/admin",
+    auth_provider=JSONAuthProvider(login_path="/login", logout_path="/logout"),
+)
 
 
 admin.add_view(UserAdminView(User, icon="fa fa-user"))

@@ -16,7 +16,7 @@ class UserRegisterRequest(BaseModel):
         if len(self.password) < 8:
             raise ValueError("password 8 ta belgidan kam bo'lmasligi kerak")
 
-        if zxcvbn(self.password) and zxcvbn(self.password)["score"] < 3:
+        if zxcvbn(self.password) and zxcvbn(self.password)["score"] < 2:
             raise ValueError("Password is mukammal emas!")
 
         return self

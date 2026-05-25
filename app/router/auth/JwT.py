@@ -39,8 +39,8 @@ async def refresh(session: db_dep, data: RefreshTokenRequest):
             status_code=401, detail="Refresh token expired, please log in"
         )
 
-    user_id = decoded_data["sub"]
-    access_token = generate_jwt_token(user_id, is_access_only=True)
+    users_id = decoded_data["sub"]
+    access_token = generate_jwt_token(users_id, is_access_only=True)
 
     return {"access_token": access_token}
 

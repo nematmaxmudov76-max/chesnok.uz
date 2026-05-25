@@ -5,13 +5,13 @@ from pydantic import BaseModel
 
 
 class CommentCreateRequest(BaseModel):
-    user_id: int
+    users_id: int
     text: str
 
 
 class CommentListResponse(BaseModel):
     id: int
-    user_id: int
+    users_id: int
     text: str
     is_active: bool
     created_at: datetime

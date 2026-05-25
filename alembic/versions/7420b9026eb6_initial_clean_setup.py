@@ -1,11 +1,10 @@
-"""remove extra column
+"""initial_clean_setup
 
-Revision ID: 2cc8c7fd81a3
-Revises: b2863033afb9
-Create Date: 2026-02-18 18:25:22.824467
+Revision ID: 7420b9026eb6
+Revises: 935b87846954
+Create Date: 2026-02-28 16:36:09.307187
 
 """
-
 from typing import Sequence, Union
 
 from alembic import op
@@ -13,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = "2cc8c7fd81a3"
-down_revision: Union[str, Sequence[str], None] = "b2863033afb9"
+revision: str = '7420b9026eb6'
+down_revision: Union[str, Sequence[str], None] = '935b87846954'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

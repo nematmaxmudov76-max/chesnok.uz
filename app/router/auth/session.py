@@ -29,13 +29,13 @@ async def login(
 
     sessionId = secrets.token_urlsafe(32)
 
-    stmt = delete(UserSessionToken).where(UserSessionToken.user_id == user.id)
+    stmt = delete(UserSessionToken).where(UserSessionToken.users_id == user.id)
     session.execute(stmt)
     session.flush()
 
     new_sessoin = UserSessionToken(
         token=sessionId,
-        user_id=user.id,
+        users_id=user.id,
         expires_at=datetime.now(timezone.utc)
         + timedelta(days=settings.SESSION_EXPIRE_DAYS),
     )

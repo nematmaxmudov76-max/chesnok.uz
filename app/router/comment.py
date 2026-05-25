@@ -15,11 +15,11 @@ router = APIRouter(prefix="/comment", tags=["Comments"])
 
 
 @router.get("/", response_model=list[CommentListResponse])
-async def get_comment(session: db_dep, user_id: int | None = None):
+async def get_comment(session: db_dep, users_id: int | None = None):
     stmt = select(Comment)
 
-    if user_id is not None:
-        stmt = stmt.where(Comment.user_id == user_id)
+    if users_id is not None:
+        stmt = stmt.where(Comment.users_id == users_id)
 
     stmt = stmt.order_by(Comment.created_at.desc())
     res = session.execute(stmt)
@@ -38,7 +38,7 @@ async def get_active(session: db_dep, is_active: bool | None = None):
 @router.post("/create/")
 async def create_comment(session: db_dep, create_data: CommentCreateRequest):
     comment = Comment(
-        user_id=create_data.user_id,
+        users_id=create_data.users_id,
         text=create_data.text,
     )
 

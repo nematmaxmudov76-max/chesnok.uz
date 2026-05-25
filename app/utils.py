@@ -29,12 +29,12 @@ def verify_password(plain_password: str, hashed_password: str):
     return pwd_context.verify(plain_password, hashed_password)
 
 
-def generate_jwt_token(user_id: int, is_access_only: bool = False):
+def generate_jwt_token(users_id: int, is_access_only: bool = False):
     access_token = jwt.encode(
         algorithm=settings.ALGORITHM,
         key=settings.SECRET_KEY,
         claims={
-            "sub": str(user_id),
+            "sub": str(users_id),
             "exp": datetime.now(timezone.utc)
             + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
         },
@@ -47,7 +47,7 @@ def generate_jwt_token(user_id: int, is_access_only: bool = False):
         algorithm=settings.ALGORITHM,
         key=settings.SECRET_KEY,
         claims={
-            "sub": str(user_id),
+            "sub": str(users_id),
             "exp": datetime.now(timezone.utc)
             + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
         },
@@ -70,12 +70,12 @@ def send_email(to_email: str, subject: str, body: str):
     # Masalan, SMTP server orqali email yuborish yoki uchinchi tomon email xizmatidan foydalanish
     msg = MIMEText(body)
     msg["Subject"] = subject
-    msg["From"] = settings.EMAIL_FROM
+    msg["From"] = settings.EMAIL_ADDRESS
     msg["To"] = to_email
 
     with smtplib.SMTP(settings.SMTP_SERVER, settings.SMTP_PORT) as server:
         server.starttls()
-        server.login(settings.EMAIL_FROM, settings.EMAIL_PASSWORD)
+        server.login(settings.EMAIL_ADDRESS, settings.EMAIL_PASSWORD)
         server.send_message(msg)
 
 

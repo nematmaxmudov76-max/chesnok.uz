@@ -44,6 +44,9 @@ async def register_user(db: db_dep, data: UserRegisterRequest):
         user.is_staff = True
         user.is_superuser = True
     # birinchi post qilingan odam -> is_staff = true, is_superuser = true
+    if exist_user and not exist_user.is_active:
+        user.is_active = True
+    # agar user allaqachon mavjud bo'lsa va u faollashtirilmagan bo'lsa, uni faollashtirish
 
     db.add(user)
     db.commit()

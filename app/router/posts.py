@@ -1,9 +1,10 @@
-import http
-from fastapi import APIRouter, HTTPException
+import httpx
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from datetime import timedelta, datetime
 
-from app.models import Post, User
+from app.limiter import limiter
+from app.models import Post, User, post_tag_m2m_table
 from app.database import db_dep
 from app.schemas.post import PostListResponse, PostCreateRequest, PostUpdateRequest
 from app.utils import generate_slug
@@ -13,11 +14,27 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 
 
 @router.get("/", response_model=list[PostListResponse])
-async def get_posts(session: db_dep, is_active: bool = None):
-    stmt = select(Post)
+@limiter.limit("10/minute")
+async def get_posts(
+    request: Request,
+    session: db_dep, 
+    is_active: bool = None,
+    category_id: int = None,
+    tag_id: int = None,
+    ):
+    stmt = (
+        select(Post)
+        .join(post_tag_m2m_table, Post.id == post_tag_m2m_table.c.post_id)
+        )
 
     if is_active is not None:
         stmt = stmt.where(Post.is_active == is_active)
+
+    if category_id is not None:
+        stmt = stmt.where(Post.category_id == category_id)
+
+    if tag_id is not None:
+        stmt = stmt.where(post_tag_m2m_table.c.tag_id == tag_id)
 
     stmt = stmt.order_by(Post.created_at.desc())
     res = session.execute(stmt)
@@ -58,20 +75,20 @@ async def get_trends(session: db_dep):
 async def post_create(
     session: db_dep, create_data: PostCreateRequest
 ):  # Check if user exists
-    user_stmt = select(User).where(User.id == create_data.user_id)
+    user_stmt = select(User).where(User.id == create_data.users_id)
     user_result = session.execute(user_stmt)
     user = user_result.scalar_one_or_none()
 
     if not user:
         raise HTTPException(
-            status_code=404, detail=f"User with id {create_data.user_id} not found"
+            status_code=404, detail=f"User with id {create_data.users_id} not found"
         )
 
     post = Post(
         title=create_data.title,
         body=create_data.body,
         slug=generate_slug(create_data.title),
-        user_id=create_data.user_id,
+        users_id=create_data.users_id,
     )
 
     session.add(post)

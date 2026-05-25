@@ -2,8 +2,10 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    Column,
     String,
     Boolean,
+    Table,
     Text,
     DateTime,
     Integer,
@@ -28,7 +30,7 @@ class BaseModel(Base):
 
 
 class User(BaseModel):
-    __tablename__ = "user"
+    __tablename__ = "users"
 
     email: Mapped[str] = mapped_column(String(50), unique=True, nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -49,22 +51,24 @@ class User(BaseModel):
     def __repr__(self):
         return f"User email:{self.email}"
 
-    posts: Mapped[list["Post"]] = relationship("Post", back_populates="user")
-    profession: Mapped["Profession"] = relationship("Profession", back_populates="user")
-    comment: Mapped[list["Comment"]] = relationship("Comment", back_populates="user")
-    user_session_tokens: Mapped[list["UserSessionToken"]] = relationship(
-        "UserSessionToken", back_populates="user", lazy="raise_on_sql"
+    posts: Mapped[list["Post"]] = relationship("Post", back_populates="users")
+    profession: Mapped["Profession"] = relationship(
+        "Profession", back_populates="users"
     )
-    like: Mapped[list["Like"]] = relationship("Like", back_populates="user")
+    comment: Mapped[list["Comment"]] = relationship("Comment", back_populates="users")
+    users_session_tokens: Mapped[list["UserSessionToken"]] = relationship(
+        "UserSessionToken", back_populates="users", lazy="raise_on_sql"
+    )
+    like: Mapped[list["Like"]] = relationship("Like", back_populates="users")
 
 
 class UserSessionToken(BaseModel):
-    __tablename__ = "user_session_token"
+    __tablename__ = "users_session_token"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(
+    users_id: Mapped[int] = mapped_column(
         BigInteger,
-        ForeignKey("user.id"),
+        ForeignKey("users.id"),
         nullable=False,  # Token qaysi foydalanuvchiga tegishli ekanligini belgilash
     )
     created_at: Mapped[datetime] = mapped_column(
@@ -78,17 +82,17 @@ class UserSessionToken(BaseModel):
     )
     token: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    user: Mapped["User"] = relationship(back_populates="user_session_tokens")
+    users: Mapped["User"] = relationship(back_populates="users_session_tokens")
 
     def __str__(self):
-        return f"UserSessionToken(user_id={self.user_id}, token={self.token})"
+        return f"UserSessionToken(users_id={self.users_id}, token={self.token})"
 
 
 class Post(BaseModel):
     __tablename__ = "post"
 
-    user_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("user.id"), nullable=True
+    users_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("users.id"), nullable=True
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
@@ -105,7 +109,7 @@ class Post(BaseModel):
     def __repr__(self):
         return f"Post title: {self.title}"
 
-    user: Mapped["User"] = relationship("User", back_populates="posts")
+    users: Mapped["User"] = relationship("User", back_populates="posts")
     category: Mapped["Category"] = relationship("Category", back_populates="post")
     post_tag: Mapped[list["PostTag"]] = relationship(
         back_populates="post", lazy="raise_on_sql"
@@ -119,8 +123,8 @@ class Post(BaseModel):
 class Comment(BaseModel):
     __tablename__ = "comment"
 
-    user_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("user.id"), nullable=False
+    users_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("users.id"), nullable=False
     )
     text: Mapped[str] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -129,7 +133,7 @@ class Comment(BaseModel):
     def __repr__(self):
         return f"Comment id:{self.id}"
 
-    user: Mapped["User"] = relationship("User", back_populates="comment")
+    users: Mapped["User"] = relationship("User", back_populates="comment")
 
 
 class Profession(BaseModel):
@@ -140,7 +144,7 @@ class Profession(BaseModel):
     def __repr__(self):
         return f"Profession name: {self.name}"
 
-    user: Mapped[list["User"]] = relationship("User", back_populates="profession")
+    users: Mapped[list["User"]] = relationship("User", back_populates="profession")
 
 
 class PostTag(Base):
@@ -211,7 +215,6 @@ class Category(BaseModel):
     name: Mapped[str] = mapped_column(String(30))
     slug: Mapped[str] = mapped_column(String(200), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    
 
     def __repr__(self):
         return f"Category;{self.name}"
@@ -222,7 +225,7 @@ class Category(BaseModel):
 
 
 class User_Search(Base):
-    __tablename__ = "user_search"
+    __tablename__ = "users_search"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     term: Mapped[str] = mapped_column(String(50), nullable=True)
@@ -250,7 +253,7 @@ class Like(Base):
     __tablename__ = "like"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"))
+    users_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"))
     post_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("post.id"))
     device_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("device.id"))
     created_at: Mapped[datetime] = mapped_column(
@@ -260,6 +263,13 @@ class Like(Base):
     def __repr__(self) -> str:
         return f"Likes;{self.id}"
 
-    user: Mapped["User"] = relationship("User", back_populates="like")
+    users: Mapped["User"] = relationship("User", back_populates="like")
     post: Mapped["Post"] = relationship("Post", back_populates="like")
     device: Mapped["Device"] = relationship("Device", back_populates="like")
+
+post_tag_m2m_table = Table(
+    "post_tag_m2m",
+    Base.metadata,
+    Column("post_id", BigInteger, ForeignKey("post.id"), primary_key=True),
+    Column("tag_id", BigInteger, ForeignKey("tag.id"), primary_key=True),
+)
